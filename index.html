@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator — Fast, Local &amp; Secure</title>
+  <meta name="description" content="A lightweight, zero-dependency password generator that creates cryptographically random passwords locally in your browser.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b7369'/%3E%3Cpath d='M10 14v-3a6 6 0 1 1 12 0v3m-14 0h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="card" aria-labelledby="app-title">
+      <header class="card-header">
+        <h1 id="app-title" class="title">Password Generator</h1>
+        <p class="subtitle">Cryptographically random passwords generated locally in your browser.</p>
+      </header>
+
+      <div class="output-group">
+        <div class="output-box" id="output-box">
+          <output id="password-output" class="password-text" aria-live="polite" aria-label="Generated password"></output>
+          <button
+            type="button"
+            id="copy-btn"
+            class="copy-btn"
+            aria-label="Copy password to clipboard"
+            title="Copy password"
+          >
+            <svg class="icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="copy-label" id="copy-label">Copy</span>
+          </button>
+        </div>
+
+        <div class="strength-row" aria-live="polite">
+          <div class="strength-meter" role="meter" id="strength-meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3">
+            <span class="strength-segment" data-index="0"></span>
+            <span class="strength-segment" data-index="1"></span>
+            <span class="strength-segment" data-index="2"></span>
+          </div>
+          <div class="strength-meta">
+            <span class="strength-label" id="strength-label">Strong</span>
+            <span class="strength-entropy" id="strength-entropy"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <div class="length-header">
+            <label for="length-slider" class="control-label">Password length</label>
+            <input
+              type="number"
+              id="length-input"
+              class="length-input"
+              min="8"
+              max="64"
+              value="16"
+              inputmode="numeric"
+              aria-label="Password length value"
+            >
+          </div>
+          <input
+            type="range"
+            id="length-slider"
+            class="length-slider"
+            min="8"
+            max="64"
+            value="16"
+            aria-label="Password length slider"
+          >
+          <div class="length-bounds" aria-hidden="true">
+            <span>8</span>
+            <span>64</span>
+          </div>
+        </div>
+
+        <fieldset class="options-group">
+          <legend class="control-label">Character sets</legend>
+          <div class="options-grid">
+            <label class="option-item" for="include-uppercase">
+              <input type="checkbox" id="include-uppercase" class="option-checkbox" checked>
+              <span class="option-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                </svg>
+              </span>
+              <span class="option-text">
+                <span class="option-name">Uppercase</span>
+                <span class="option-sample">A–Z</span>
+              </span>
+            </label>
+
+            <label class="option-item" for="include-lowercase">
+              <input type="checkbox" id="include-lowercase" class="option-checkbox" checked>
+              <span class="option-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                </svg>
+              </span>
+              <span class="option-text">
+                <span class="option-name">Lowercase</span>
+                <span class="option-sample">a–z</span>
+              </span>
+            </label>
+
+            <label class="option-item" for="include-numbers">
+              <input type="checkbox" id="include-numbers" class="option-checkbox" checked>
+              <span class="option-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                </svg>
+              </span>
+              <span class="option-text">
+                <span class="option-name">Numbers</span>
+                <span class="option-sample">0–9</span>
+              </span>
+            </label>
+
+            <label class="option-item" for="include-symbols">
+              <input type="checkbox" id="include-symbols" class="option-checkbox" checked>
+              <span class="option-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                </svg>
+              </span>
+              <span class="option-text">
+                <span class="option-name">Symbols</span>
+                <span class="option-sample">!@#$%</span>
+              </span>
+            </label>
+          </div>
+          <p class="validation-hint" id="validation-hint" role="status" aria-live="polite"></p>
+        </fieldset>
+
+        <button type="button" id="generate-btn" class="generate-btn">
+          <svg class="icon icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span>Generate Password</span>
+        </button>
+      </div>
+
+      <footer class="card-footer">
+        <p>Uses <code>crypto.getRandomValues()</code> — nothing leaves your device.</p>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
